@@ -83,6 +83,15 @@
         }
         .font-brand { font-family: 'Orbitron', sans-serif; }
 
+        .aviso-flyer {
+            display: block;
+            width: auto;
+            max-width: 100%;
+            max-height: calc(100vh - 6rem);
+            max-height: calc(100dvh - 6rem);
+            object-fit: contain;
+        }
+
         #hero-bg-container {
             position: absolute;
             inset: 0;
@@ -580,6 +589,14 @@
         </div>
     </footer>
 
+    <!-- Aviso promocional (a overlay só abre se Aviso.png existir e carregar) -->
+    <div id="aviso-overlay" class="fixed inset-0 z-[110] hidden items-center justify-center bg-black/90 p-6" role="dialog" aria-modal="true" aria-label="Aviso">
+        <button id="aviso-close" type="button" class="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/70 text-3xl text-white transition hover:bg-primary" aria-label="Fechar aviso">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+        <img id="aviso-flyer" src="Aviso.png" alt="Aviso" class="aviso-flyer">
+    </div>
+
     <!-- Lightbox -->
     <div id="lightbox" class="fixed inset-0 z-[100] bg-black/95 hidden flex justify-center items-center opacity-0 transition-opacity duration-300 cursor-zoom-out">
         <img id="lightbox-img" src="" class="max-w-[90%] max-h-[90%] object-contain rounded shadow-2xl transform scale-95 transition-transform duration-300">
@@ -587,7 +604,39 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            
+            // --- AVISO PROMOCIONAL ---
+            const avisoOverlay = document.getElementById('aviso-overlay');
+            const avisoImage = document.getElementById('aviso-flyer');
+            const avisoClose = document.getElementById('aviso-close');
+            const previousOverflowY = document.body.style.overflowY;
+
+            const closeAviso = () => {
+                avisoOverlay.classList.add('hidden');
+                avisoOverlay.classList.remove('flex');
+                document.body.style.overflowY = previousOverflowY;
+            };
+
+            const showAvisoIfAvailable = () => {
+                if (avisoImage.naturalWidth === 0) return;
+                avisoOverlay.classList.remove('hidden');
+                avisoOverlay.classList.add('flex');
+                document.body.style.overflowY = 'hidden';
+            };
+
+            avisoClose.addEventListener('click', closeAviso);
+            avisoOverlay.addEventListener('click', event => {
+                if (event.target === avisoOverlay) closeAviso();
+            });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && !avisoOverlay.classList.contains('hidden')) closeAviso();
+            });
+
+            if (avisoImage.complete) {
+                showAvisoIfAvailable();
+            } else {
+                avisoImage.addEventListener('load', showAvisoIfAvailable, { once: true });
+            }
+
             // --- MENU MOBILE ---
             const btn = document.getElementById('mobile-menu-btn');
             const menu = document.getElementById('mobile-menu');
